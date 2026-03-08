@@ -24,8 +24,8 @@ const envSchema = z.object({
   TWILIO_AUTH_TOKEN: z.string().optional().default(''),
   TWILIO_FROM_NUMBER: z.string().optional().default(''),
 
-  // Anthropic (optional — falls back to keyword-based responses)
-  ANTHROPIC_API_KEY: z.string().optional().default(''),
+  // DeepSeek AI (optional — falls back to keyword-based responses)
+  DEEPSEEK_API_KEY: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);

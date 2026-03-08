@@ -41,4 +41,5 @@ const PORT = env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`🚀 WARMAY Backend running on port ${PORT}`);
   console.log(`🌍 Environment: ${env.NODE_ENV}`);
+  console.log(`📖 Swagger API Docs: http://localhost:${PORT}/api-docs`);
 });

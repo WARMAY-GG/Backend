@@ -16,7 +16,7 @@ Responde de forma cálida, empática y breve (máximo 3 párrafos).`;
 
 export class AiService {
   /**
-   * Process a chat message. Uses Anthropic Claude if API key is configured,
+   * Process a chat message. Uses DeepSeek AI if API key is configured,
    * otherwise falls back to keyword-based responses.
    */
   static async chat(
@@ -26,12 +26,12 @@ export class AiService {
   ): Promise<ChatResponse> {
     const riskDetected = RISK_KEYWORDS.some(kw => message.toLowerCase().includes(kw));
 
-    // Try real Claude API
-    if (env.ANTHROPIC_API_KEY) {
+    // Try real DeepSeek API
+    if (env.DEEPSEEK_API_KEY) {
       try {
-        return await this.callClaude(message, language, riskDetected, context);
+        return await this.callDeepSeek(message, language, riskDetected, context);
       } catch (err) {
-        console.error('[AI] Claude API failed, using fallback:', err instanceof Error ? err.message : err);
+        console.error('[AI] DeepSeek API failed, using fallback:', err instanceof Error ? err.message : err);
       }
     }
 
@@ -39,31 +39,43 @@ export class AiService {
     return this.fallbackResponse(message, language, riskDetected);
   }
 
-  private static async callClaude(
+  private static async callDeepSeek(
     message: string,
     language: string,
     riskDetected: boolean,
     context?: { weeks_pregnant?: number; risk_level?: string }
   ): Promise<ChatResponse> {
-    const Anthropic = (await import('@anthropic-ai/sdk')).default;
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-
     const contextInfo = context
       ? `\nContexto: ${context.weeks_pregnant} semanas de embarazo, nivel de riesgo: ${context.risk_level}`
       : '';
 
-    const response = await client.messages.create({
-      model: 'claude-sonnet-4-20250514',
+    const payload = {
+      model: 'deepseek-chat',
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT + contextInfo },
+        { role: 'user', content: message }
+      ],
       max_tokens: 500,
-      system: SYSTEM_PROMPT + contextInfo,
-      messages: [{ role: 'user', content: message }],
+      temperature: 0.7
+    };
+
+    const response = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${env.DEEPSEEK_API_KEY}`
+      },
+      body: JSON.stringify(payload)
     });
 
-    const aiMessage = response.content[0].type === 'text'
-      ? response.content[0].text
-      : 'No pude generar una respuesta.';
+    if (!response.ok) {
+      throw new Error(`DeepSeek API error: ${response.statusText}`);
+    }
 
-    console.log(`[AI] ✅ Claude response (risk: ${riskDetected})`);
+    const data = await response.json() as any;
+    const aiMessage = data.choices[0]?.message?.content || 'No pude generar una respuesta.';
+
+    console.log(`[AI] ✅ DeepSeek response (risk: ${riskDetected})`);
 
     return {
       message: aiMessage,

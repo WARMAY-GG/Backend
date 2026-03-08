@@ -116,7 +116,7 @@ export class EmergencyController {
 
   /** POST /emergency/:id/cancel */
   static async cancel(req: Request, res: Response) {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     const alert = emergencies.get(id);
 
     if (!alert) {

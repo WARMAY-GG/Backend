@@ -9,9 +9,8 @@ import { TrustNetworkController } from '../controllers/trustNetworkController.js
 import { ChatController } from '../controllers/chatController.js';
 import { CreController } from '../controllers/creController.js';
 import { BlockchainController } from '../controllers/blockchainController.js';
-
+import { CRESimulateController } from '../controllers/creSimulateController.js';
 const router = Router();
-
 // ─── World ID Authentication ─────────────────────────────────────────────────
 router.post('/worldid/rp-signature', ClaimController.generateSignature);
 router.post('/auth/world-id/verify', WorldIdController.verify);
@@ -55,6 +54,7 @@ router.get('/chat/history', ChatController.getHistory);
 // ─── Chainlink CRE ──────────────────────────────────────────────────────────
 router.post('/cre/trigger', CreController.trigger);
 router.get('/cre/status/:id', CreController.status);
+router.post('/cre/simulate-webhook', CRESimulateController.handleWebhook);
 
 // ─── Blockchain ──────────────────────────────────────────────────────────────
 router.get('/blockchain/transactions', BlockchainController.getTransactions);
